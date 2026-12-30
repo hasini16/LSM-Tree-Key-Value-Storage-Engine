@@ -1,4 +1,4 @@
-# FlashKV — Embedded LSM-Tree Key-Value Storage Engine
+# Embedded LSM-Tree Key-Value Storage Engine
 
 A modern **C++20** crash-safe, embedded Log-Structured Merge-Tree (LSM-Tree) key-value storage engine built with **zero runtime third-party dependencies** and from-scratch data structures, OOP/SOLID design, binary durability, compaction, and concurrency.
 
