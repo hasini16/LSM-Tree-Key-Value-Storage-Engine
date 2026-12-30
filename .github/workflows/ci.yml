@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC Release
+            compiler: g++
+            cmake_flags: -DCMAKE_BUILD_TYPE=Release
+          - name: Clang Release
+            compiler: clang++
+            cmake_flags: -DCMAKE_BUILD_TYPE=Release
+          - name: GCC ASan + UBSan
+            compiler: g++
+            cmake_flags: -DCMAKE_BUILD_TYPE=Debug -DFLASHKV_ENABLE_ASAN=ON
+          - name: GCC TSan
+            compiler: g++
+            cmake_flags: -DCMAKE_BUILD_TYPE=Debug -DFLASHKV_ENABLE_TSAN=ON
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} ${{ matrix.cmake_flags }}
+
+      - name: Build
+        run: cmake --build build -j$(nproc)
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
